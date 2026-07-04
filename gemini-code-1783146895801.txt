@@ -1,0 +1,612 @@
+-- 🥔 BROCHACOPOTATOMUNYAYO GOD-TIER ULTIMATE SUITE V5 🥔
+-- Based on: Build A Boat Auto-Farm.txt
+
+-- Services
+local TweenService = game:GetService("TweenService")
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local StarterGui = game:GetService("StarterGui")
+local UserInputService = game:GetService("UserInputService")
+local VirtualUser = game:GetService("VirtualUser")
+local Camera = workspace.CurrentCamera
+
+-- Player Variables
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- Configuration
+local START_POS = Vector3.new(-137, 60, 1297)
+local END_POS = Vector3.new(-156, 32, 8276)
+local SIMULATED_WALKSPEED = 450 -- HYPER SPEED 
+local STUCK_THRESHOLD = 5
+
+-- Epic Injection Notification
+StarterGui:SetCore("SendNotification", {
+	Title = "🥔 MUNYAYO EXECUTOR 🥔",
+	Text = "V5 Injected! RGB Glow, Planets, and Anti-Kick Active!",
+	Duration = 5
+})
+
+-- ==========================================
+-- ✅ ANTI-KICKER (Never get disconnected)
+-- ==========================================
+player.Idled:Connect(function()
+	VirtualUser:CaptureController()
+	VirtualUser:ClickButton2(Vector2.new())
+	print("[Auto-Farm] Anti-Kick bypassed AFK timeout!")
+end)
+
+-- ==========================================
+-- UI CREATION (The Brochacho Suite)
+-- ==========================================
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "MunyayoSuiteGui"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = playerGui
+
+local mainFrame = Instance.new("Frame")
+mainFrame.Size = UDim2.new(0, 300, 0, 340) -- Expanded for new toggles
+mainFrame.Position = UDim2.new(0.5, -150, 0.5, -170)
+mainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+mainFrame.BorderSizePixel = 0
+mainFrame.ClipsDescendants = true
+mainFrame.Parent = screenGui
+
+local mainCorner = Instance.new("UICorner", mainFrame)
+mainCorner.CornerRadius = UDim.new(0, 12)
+
+-- UI SCALING LOGIC
+local uiScale = Instance.new("UIScale", mainFrame)
+local function updateScale()
+	local viewportSize = Camera.ViewportSize
+	uiScale.Scale = math.clamp(viewportSize.Y / 1080, 0.6, 1.2) 
+end
+Camera:GetPropertyChangedSignal("ViewportSize"):Connect(updateScale)
+updateScale()
+
+-- RGB Stroke for Main Frame
+local uiStroke = Instance.new("UIStroke")
+uiStroke.Thickness = 4
+uiStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+uiStroke.Parent = mainFrame
+
+-- Header Frame 
+local header = Instance.new("Frame", mainFrame)
+header.Size = UDim2.new(1, 0, 0, 40)
+header.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+header.BorderSizePixel = 0
+
+local headerCorner = Instance.new("UICorner", header)
+headerCorner.CornerRadius = UDim.new(0, 12)
+local headerFix = Instance.new("Frame", header)
+headerFix.Size = UDim2.new(1, 0, 0, 12)
+headerFix.Position = UDim2.new(0, 0, 1, -12)
+headerFix.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+headerFix.BorderSizePixel = 0
+
+local title = Instance.new("TextLabel", header)
+title.Size = UDim2.new(1, -80, 1, 0)
+title.Position = UDim2.new(0, 10, 0, 0)
+title.BackgroundTransparency = 1
+title.Text = "🥔 MUNYAYO FARM V5"
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.Font = Enum.Font.GothamBlack
+title.TextSize = 16
+title.TextXAlignment = Enum.TextXAlignment.Left
+
+-- Theme & Minimize Buttons
+local themeBtn = Instance.new("TextButton", header)
+themeBtn.Size = UDim2.new(0, 30, 0, 30)
+themeBtn.Position = UDim2.new(1, -70, 0.5, -15)
+themeBtn.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+themeBtn.Text = "☀️"
+themeBtn.Font = Enum.Font.GothamBold
+themeBtn.TextSize = 14
+Instance.new("UICorner", themeBtn).CornerRadius = UDim.new(0, 8)
+
+local minBtn = Instance.new("TextButton", header)
+minBtn.Size = UDim2.new(0, 30, 0, 30)
+minBtn.Position = UDim2.new(1, -35, 0.5, -15)
+minBtn.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+minBtn.Text = "➖"
+minBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+minBtn.Font = Enum.Font.GothamBold
+minBtn.TextSize = 14
+Instance.new("UICorner", minBtn).CornerRadius = UDim.new(0, 8)
+
+-- Content Frame 
+local content = Instance.new("Frame", mainFrame)
+content.Size = UDim2.new(1, 0, 1, -40)
+content.Position = UDim2.new(0, 0, 0, 40)
+content.BackgroundTransparency = 1
+
+local toggleButton = Instance.new("TextButton", content)
+toggleButton.Size = UDim2.new(0, 260, 0, 50)
+toggleButton.Position = UDim2.new(0.5, -130, 0, 10)
+toggleButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+toggleButton.Text = "AUTO-FARM: OFF"
+toggleButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+toggleButton.Font = Enum.Font.GothamBlack
+toggleButton.TextSize = 20
+Instance.new("UICorner", toggleButton).CornerRadius = UDim.new(0, 12)
+
+local rgbButton = Instance.new("TextButton", content)
+rgbButton.Size = UDim2.new(0, 260, 0, 40)
+rgbButton.Position = UDim2.new(0.5, -130, 0, 70)
+rgbButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+rgbButton.Text = "COSMETIC: RGB GLOW [OFF]"
+rgbButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+rgbButton.Font = Enum.Font.GothamBold
+rgbButton.TextSize = 14
+Instance.new("UICorner", rgbButton).CornerRadius = UDim.new(0, 8)
+
+local planetButton = Instance.new("TextButton", content)
+planetButton.Size = UDim2.new(0, 260, 0, 40)
+planetButton.Position = UDim2.new(0.5, -130, 0, 120)
+planetButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+planetButton.Text = "COSMETIC: PLANET IDLE [OFF]"
+planetButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+planetButton.Font = Enum.Font.GothamBold
+planetButton.TextSize = 14
+Instance.new("UICorner", planetButton).CornerRadius = UDim.new(0, 8)
+
+-- Stats Layout
+local statusLabel = Instance.new("TextLabel", content)
+statusLabel.Size = UDim2.new(1, -40, 0, 25)
+statusLabel.Position = UDim2.new(0, 20, 0, 170)
+statusLabel.BackgroundTransparency = 1
+statusLabel.Text = "Status: Idle"
+statusLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+statusLabel.Font = Enum.Font.GothamMedium
+statusLabel.TextSize = 14
+statusLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+local timeLabel = Instance.new("TextLabel", content)
+timeLabel.Size = UDim2.new(0.5, -20, 0, 25)
+timeLabel.Position = UDim2.new(0, 20, 0, 200)
+timeLabel.BackgroundTransparency = 1
+timeLabel.Text = "Time: 00:00"
+timeLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+timeLabel.Font = Enum.Font.GothamMedium
+timeLabel.TextSize = 14
+timeLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+local runsLabel = Instance.new("TextLabel", content)
+runsLabel.Size = UDim2.new(0.5, -20, 0, 25)
+runsLabel.Position = UDim2.new(0.5, 0, 0, 200)
+runsLabel.BackgroundTransparency = 1
+runsLabel.Text = "Runs: 0"
+runsLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+runsLabel.Font = Enum.Font.GothamMedium
+runsLabel.TextSize = 14
+runsLabel.TextXAlignment = Enum.TextXAlignment.Right
+
+-- ==========================================
+-- ANIMATIONS, TWEENS & DRAG LOGIC
+-- ==========================================
+local function createHoverEffect(btn, originalColor, hoverColor)
+	btn.MouseEnter:Connect(function()
+		TweenService:Create(btn, TweenInfo.new(0.2), {BackgroundColor3 = hoverColor}):Play()
+	end)
+	btn.MouseLeave:Connect(function()
+		TweenService:Create(btn, TweenInfo.new(0.2), {BackgroundColor3 = originalColor}):Play()
+	end)
+	btn.MouseButton1Down:Connect(function()
+		TweenService:Create(btn, TweenInfo.new(0.1), {Size = UDim2.new(btn.Size.X.Scale, btn.Size.X.Offset - 4, btn.Size.Y.Scale, btn.Size.Y.Offset - 4)}):Play()
+	end)
+	btn.MouseButton1Up:Connect(function()
+		TweenService:Create(btn, TweenInfo.new(0.1), {Size = UDim2.new(btn.Size.X.Scale, btn.Size.X.Offset + 4, btn.Size.Y.Scale, btn.Size.Y.Offset + 4)}):Play()
+	end)
+end
+
+createHoverEffect(themeBtn, themeBtn.BackgroundColor3, Color3.fromRGB(70, 70, 70))
+createHoverEffect(minBtn, minBtn.BackgroundColor3, Color3.fromRGB(70, 70, 70))
+
+local dragging, dragInput, dragStart, startPos
+header.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		dragging = true
+		dragStart = input.Position
+		startPos = mainFrame.Position
+		input.Changed:Connect(function()
+			if input.UserInputState == Enum.UserInputState.End then dragging = false end
+		end)
+	end
+end)
+
+header.InputChanged:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+		dragInput = input
+	end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+	if input == dragInput and dragging then
+		local delta = input.Position - dragStart
+		mainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+	end
+end)
+
+-- Minimize Logic
+local isMinimized = false
+minBtn.MouseButton1Click:Connect(function()
+	isMinimized = not isMinimized
+	if isMinimized then
+		TweenService:Create(mainFrame, TweenInfo.new(0.4, Enum.EasingStyle.Quint), {Size = UDim2.new(0, 300, 0, 40)}):Play()
+		minBtn.Text = "➕"
+	else
+		TweenService:Create(mainFrame, TweenInfo.new(0.4, Enum.EasingStyle.Quint), {Size = UDim2.new(0, 300, 0, 340)}):Play()
+		minBtn.Text = "➖"
+	end
+end)
+
+-- Theme Logic
+local isDarkMode = true
+themeBtn.MouseButton1Click:Connect(function()
+	isDarkMode = not isDarkMode
+	local tweenInfo = TweenInfo.new(0.3)
+	if isDarkMode then
+		themeBtn.Text = "☀️"
+		TweenService:Create(mainFrame, tweenInfo, {BackgroundColor3 = Color3.fromRGB(20, 20, 20)}):Play()
+		TweenService:Create(header, tweenInfo, {BackgroundColor3 = Color3.fromRGB(30, 30, 30)}):Play()
+		TweenService:Create(headerFix, tweenInfo, {BackgroundColor3 = Color3.fromRGB(30, 30, 30)}):Play()
+		title.TextColor3 = Color3.fromRGB(255, 255, 255)
+		statusLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+		timeLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+		runsLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+		if not isLooping then TweenService:Create(toggleButton, tweenInfo, {BackgroundColor3 = Color3.fromRGB(40, 40, 40)}):Play() end
+		if rgbButton.BackgroundColor3 ~= Color3.fromRGB(150, 20, 150) then TweenService:Create(rgbButton, tweenInfo, {BackgroundColor3 = Color3.fromRGB(40, 40, 40)}):Play() end
+		if planetButton.BackgroundColor3 ~= Color3.fromRGB(20, 100, 150) then TweenService:Create(planetButton, tweenInfo, {BackgroundColor3 = Color3.fromRGB(40, 40, 40)}):Play() end
+	else
+		themeBtn.Text = "🌙"
+		TweenService:Create(mainFrame, tweenInfo, {BackgroundColor3 = Color3.fromRGB(240, 240, 240)}):Play()
+		TweenService:Create(header, tweenInfo, {BackgroundColor3 = Color3.fromRGB(210, 210, 210)}):Play()
+		TweenService:Create(headerFix, tweenInfo, {BackgroundColor3 = Color3.fromRGB(210, 210, 210)}):Play()
+		title.TextColor3 = Color3.fromRGB(20, 20, 20)
+		statusLabel.TextColor3 = Color3.fromRGB(20, 20, 20)
+		timeLabel.TextColor3 = Color3.fromRGB(20, 20, 20)
+		runsLabel.TextColor3 = Color3.fromRGB(20, 20, 20)
+		if not isLooping then TweenService:Create(toggleButton, tweenInfo, {BackgroundColor3 = Color3.fromRGB(180, 180, 180)}):Play() end
+		if rgbButton.BackgroundColor3 ~= Color3.fromRGB(150, 20, 150) then TweenService:Create(rgbButton, tweenInfo, {BackgroundColor3 = Color3.fromRGB(180, 180, 180)}):Play() end
+		if planetButton.BackgroundColor3 ~= Color3.fromRGB(20, 100, 150) then TweenService:Create(planetButton, tweenInfo, {BackgroundColor3 = Color3.fromRGB(180, 180, 180)}):Play() end
+	end
+end)
+
+-- ==========================================
+-- ✅ COSMETICS LOGIC (RGB & PLANETS)
+-- ==========================================
+local CYCLE_SPEED = 0.5[cite: 2]
+local SATURATION = 1[cite: 2]
+local VALUE = 1[cite: 2]
+local originalProps = {}[cite: 2]
+local isRgbActive = false
+
+local function saveOriginal(part)[cite: 2]
+	if not originalProps[part] then[cite: 2]
+		originalProps[part] = {Material = part.Material, Color = part.Color}[cite: 2]
+	end
+end
+
+local function restoreOriginal(part)[cite: 2]
+	local data = originalProps[part][cite: 2]
+	if data then[cite: 2]
+		part.Material = data.Material[cite: 2]
+		part.Color = data.Color[cite: 2]
+	end
+end
+
+local function applyGlow(model, color)[cite: 2]
+	for _, part in ipairs(model:GetDescendants()) do[cite: 2]
+		if part:IsA("BasePart") then[cite: 2]
+			saveOriginal(part)[cite: 2]
+			part.Material = Enum.Material.Neon[cite: 2]
+			part.Color = color[cite: 2]
+		end
+	end
+end
+
+local function updateLeaderboardColor(color)[cite: 2]
+	local customLeaderboard = playerGui:FindFirstChild("Leaderboard")[cite: 2]
+	if customLeaderboard then[cite: 2]
+		local entry = customLeaderboard:FindFirstChild(player.Name, true)[cite: 2]
+		if entry and entry:IsA("TextLabel") then[cite: 2]
+			entry.TextColor3 = color[cite: 2]
+		end
+	end
+end
+
+-- Planetary Config
+local SPIN_SPEED = 3[cite: 3]
+local REVOLVE_SPEED = 0.5[cite: 3]
+local ORBIT_RADIUS = 10[cite: 3]
+local LOCK_HEIGHT = true[cite: 3]
+local isPlanetActive = false
+local orbitCenter, startHeight[cite: 3]
+
+local function getHRP(character)[cite: 3]
+	return character and character:FindFirstChild("HumanoidRootPart")[cite: 3]
+end
+
+local hueCosmetic = 0[cite: 2]
+local orbitAngle, spinAngle = 0, 0[cite: 3]
+
+RunService.Heartbeat:Connect(function(dt)[cite: 2, 3]
+	local character = player.Character[cite: 2]
+	
+	-- Handle RGB Glow[cite: 2]
+	if isRgbActive and character then
+		hueCosmetic = (hueCosmetic + dt * CYCLE_SPEED) % 1[cite: 2]
+		local color = Color3.fromHSV(hueCosmetic, SATURATION, VALUE)[cite: 2]
+		applyGlow(character, color)[cite: 2]
+		
+		local tool = character:FindFirstChildOfClass("Tool")[cite: 2]
+		if tool then applyGlow(tool, color) end[cite: 2]
+		
+		local backpack = player:FindFirstChild("Backpack")[cite: 2]
+		if backpack then[cite: 2]
+			for _, t in ipairs(backpack:GetChildren()) do[cite: 2]
+				if t:IsA("Tool") then applyGlow(t, color) end[cite: 2]
+			end
+		end
+		updateLeaderboardColor(color)[cite: 2]
+	end
+	
+	-- Handle Planetary Motion (Pauses when Auto-Farming so they don't fight)[cite: 3]
+	if isPlanetActive and not isLooping and character then
+		local hrp = getHRP(character)[cite: 3]
+		local humanoid = character:FindFirstChildOfClass("Humanoid")[cite: 3]
+		if hrp and humanoid then
+			if not orbitCenter then
+				orbitCenter = hrp.Position[cite: 3]
+				startHeight = hrp.Position.Y[cite: 3]
+			end
+			humanoid.PlatformStand = true[cite: 3]
+			orbitAngle = orbitAngle + dt * REVOLVE_SPEED[cite: 3]
+			spinAngle = spinAngle + dt * SPIN_SPEED[cite: 3]
+
+			local offsetX = math.cos(orbitAngle) * ORBIT_RADIUS[cite: 3]
+			local offsetZ = math.sin(orbitAngle) * ORBIT_RADIUS[cite: 3]
+			local y = LOCK_HEIGHT and startHeight or hrp.Position.Y[cite: 3]
+
+			local newPos = Vector3.new(orbitCenter.X + offsetX, y, orbitCenter.Z + offsetZ)[cite: 3]
+			hrp.CFrame = CFrame.new(newPos) * CFrame.Angles(0, spinAngle, 0)[cite: 3]
+		end
+	end
+end)
+
+player.CharacterAdded:Connect(function(character)[cite: 2]
+	originalProps = {}[cite: 2]
+	orbitCenter = nil -- Reset planetary orbit center on respawn
+end)
+
+-- ==========================================
+-- STATE VARIABLES & STATS LOOP
+-- ==========================================
+local isLooping = false
+local threadActive = false 
+local runsCompleted = 0
+local startTime = tick()
+
+task.spawn(function()
+	while task.wait(1) do
+		if isLooping then
+			local elapsed = math.floor(tick() - startTime)
+			local mins = math.floor(elapsed / 60)
+			local secs = elapsed % 60
+			timeLabel.Text = string.format("Time: %02d:%02d", mins, secs)
+			runsLabel.Text = "Runs: " .. runsCompleted
+		end
+	end
+end)
+
+-- RGB Outline & Button Text Loop
+task.spawn(function()
+	local hue = 0
+	while true do
+		hue = (hue + 1) % 360
+		local rainbowColor = Color3.fromHSV(hue / 360, 1, 1)
+		uiStroke.Color = rainbowColor
+		
+		if isLooping then
+			toggleButton.TextColor3 = rainbowColor
+		else
+			toggleButton.TextColor3 = isDarkMode and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(20, 20, 20)
+		end
+		RunService.RenderStepped:Wait()
+	end
+end)
+
+local function getTweenDuration(p1, p2, speed)
+	local distance = (p1 - p2).Magnitude
+	return distance / speed
+end
+
+local function applyAura(part)
+	local attachment = Instance.new("Attachment", part)
+	local particles = Instance.new("ParticleEmitter", attachment)
+	particles.Texture = "rbxassetid://243660364" 
+	particles.Rate = 200
+	particles.Speed = NumberRange.new(5, 15)
+	particles.Lifetime = NumberRange.new(0.5, 1)
+	particles.Size = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.5), NumberSequenceKeypoint.new(1, 0)})
+	particles.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 0, 0)),
+		ColorSequenceKeypoint.new(0.33, Color3.fromRGB(0, 255, 0)),
+		ColorSequenceKeypoint.new(0.66, Color3.fromRGB(0, 0, 255)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 0, 0))
+	})
+	return attachment, particles
+end
+
+-- ==========================================
+-- MAIN FARMING LOGIC
+-- ==========================================
+local function runLoop()
+	threadActive = true
+	startTime = tick() 
+	runsCompleted = 0
+	
+	while isLooping do
+		local character = player.Character
+		local humanoid = character and character:FindFirstChild("Humanoid")
+		
+		statusLabel.Text = "Status: Checking Character"
+		
+		if not character or not character:IsDescendantOf(workspace) or not humanoid or humanoid.Health <= 0 then
+			statusLabel.Text = "Status: Waiting for Respawn (5s)"
+			task.wait(5)
+			
+			if isLooping then
+				statusLabel.Text = "Status: Loading Character..."
+				character = player.CharacterAdded:Wait()
+				humanoid = character:WaitForChild("Humanoid", 10)
+				
+				statusLabel.Text = "Status: Healing Up"
+				while humanoid and humanoid.Health < humanoid.MaxHealth do
+					task.wait(0.1)
+				end
+			end
+		end
+		
+		if not isLooping then break end
+		
+		local hrp = character:WaitForChild("HumanoidRootPart", 5)
+		
+		if hrp and humanoid and humanoid.Health > 0 then
+			statusLabel.Text = "Status: Aligning Position"
+			hrp.CFrame = CFrame.new(START_POS)
+			task.wait(0.1) 
+			
+			humanoid.PlatformStand = true
+			
+			local bv = Instance.new("BodyVelocity")
+			bv.Velocity = Vector3.new(0, 0, 0)
+			bv.MaxForce = Vector3.new(9e9, 9e9, 9e9)
+			bv.Parent = hrp
+			
+			local auraAttachment, auraParticles = applyAura(hrp)
+			
+			statusLabel.Text = "Status: 🚀 TWEENING TO END"
+			local duration = getTweenDuration(START_POS, END_POS, SIMULATED_WALKSPEED)
+			local tweenInfo = TweenInfo.new(duration, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut)
+			local tween = TweenService:Create(hrp, tweenInfo, {CFrame = CFrame.new(END_POS)})
+			
+			tween:Play()
+			
+			local lastPosition = hrp.Position
+			local timeStuck = 0
+			local tweenCompleted = false
+			
+			local connection
+			connection = tween.Completed:Connect(function()
+				tweenCompleted = true
+			end)
+			
+			while not tweenCompleted and isLooping and humanoid.Health > 0 and character:IsDescendantOf(workspace) do
+				task.wait(0.1)
+				
+				if (hrp.Position - lastPosition).Magnitude < 1 then
+					timeStuck = timeStuck + 0.1
+					if timeStuck >= STUCK_THRESHOLD then
+						statusLabel.Text = "Status: STUCK! Forcing Reset..."
+						warn("[Auto-Farm] Character detected as stuck! Forcing reset...")
+						if bv then bv:Destroy() end
+						if auraAttachment then auraAttachment:Destroy() end
+						humanoid.Health = 0
+						break
+					end
+				else
+					lastPosition = hrp.Position
+					timeStuck = 0
+				end
+			end
+			
+			if connection then connection:Disconnect() end
+			tween:Cancel()
+			if bv then bv:Destroy() end
+			if auraAttachment then auraAttachment:Destroy() end
+			
+			if not isLooping and humanoid.Health > 0 then
+				humanoid.PlatformStand = false
+				break
+			end
+			
+			if humanoid.Health > 0 then
+				humanoid.PlatformStand = false
+				statusLabel.Text = "Status: Claiming/Dying"
+				
+				runsCompleted = runsCompleted + 1 
+				
+				while character:IsDescendantOf(workspace) and humanoid.Health > 0 and isLooping do
+					task.wait(0.1)
+				end
+			end
+			
+			task.wait(0.1)
+		else
+			task.wait(0.5)
+		end
+	end
+	
+	statusLabel.Text = "Status: Idle"
+	threadActive = false 
+end
+
+-- ==========================================
+-- TOGGLE & DEBOUNCE BUTTONS
+-- ==========================================
+local buttonDebounce = false
+toggleButton.MouseButton1Click:Connect(function()
+	if buttonDebounce then return end
+	buttonDebounce = true
+	
+	isLooping = not isLooping
+	
+	if isLooping then
+		toggleButton.Text = "AUTO-FARM: ON 🚀" 
+		TweenService:Create(toggleButton, TweenInfo.new(0.3), {BackgroundColor3 = Color3.fromRGB(20, 100, 20)}):Play()
+		
+		if not threadActive then task.spawn(runLoop) end
+	else
+		toggleButton.Text = "AUTO-FARM: OFF"
+		local targetColor = isDarkMode and Color3.fromRGB(40, 40, 40) or Color3.fromRGB(180, 180, 180)
+		TweenService:Create(toggleButton, TweenInfo.new(0.3), {BackgroundColor3 = targetColor}):Play()
+	end
+	
+	task.wait(0.2) 
+	buttonDebounce = false
+end)
+
+rgbButton.MouseButton1Click:Connect(function()
+	isRgbActive = not isRgbActive
+	if isRgbActive then
+		rgbButton.Text = "COSMETIC: RGB GLOW [ON]"
+		TweenService:Create(rgbButton, TweenInfo.new(0.3), {BackgroundColor3 = Color3.fromRGB(150, 20, 150)}):Play()
+	else
+		rgbButton.Text = "COSMETIC: RGB GLOW [OFF]"
+		local targetColor = isDarkMode and Color3.fromRGB(40, 40, 40) or Color3.fromRGB(180, 180, 180)
+		TweenService:Create(rgbButton, TweenInfo.new(0.3), {BackgroundColor3 = targetColor}):Play()
+		
+		-- Restore original colors when disabled[cite: 2]
+		for part, _ in pairs(originalProps) do[cite: 2]
+			if part and part.Parent then restoreOriginal(part) end[cite: 2]
+		end
+	end
+end)
+
+planetButton.MouseButton1Click:Connect(function()
+	isPlanetActive = not isPlanetActive
+	if isPlanetActive then
+		orbitCenter = nil -- Always refresh center when turned on
+		planetButton.Text = "COSMETIC: PLANET IDLE [ON]"
+		TweenService:Create(planetButton, TweenInfo.new(0.3), {BackgroundColor3 = Color3.fromRGB(20, 100, 150)}):Play()
+	else
+		planetButton.Text = "COSMETIC: PLANET IDLE [OFF]"
+		local targetColor = isDarkMode and Color3.fromRGB(40, 40, 40) or Color3.fromRGB(180, 180, 180)
+		TweenService:Create(planetButton, TweenInfo.new(0.3), {BackgroundColor3 = targetColor}):Play()
+		
+		-- Regain normal movement when disabled[cite: 3]
+		local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")[cite: 3]
+		if humanoid then humanoid.PlatformStand = false end[cite: 3]
+	end
+end)
